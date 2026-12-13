@@ -1,0 +1,147 @@
+public final class net/plumt/pdf/FakePdfWriter : net/plumt/pdf/PdfWriter {
+	public fun <init> ()V
+	public fun <init> ([B)V
+	public synthetic fun <init> ([BILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getFailure ()Lnet/plumt/pdf/PdfWriteError;
+	public final fun getWrittenImages ()Ljava/util/List;
+	public final fun getWrittenSettings ()Ljava/util/List;
+	public final fun setFailure (Lnet/plumt/pdf/PdfWriteError;)V
+	public fun write (Ljava/util/List;Ljava/io/OutputStream;Lnet/plumt/pdf/PdfSettings;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class net/plumt/pdf/PdfMargin {
+	public static final field Companion Lnet/plumt/pdf/PdfMargin$Companion;
+	public static final field Narrow Lnet/plumt/pdf/PdfMargin;
+	public static final field None Lnet/plumt/pdf/PdfMargin;
+	public static final field Normal Lnet/plumt/pdf/PdfMargin;
+	public static final field entries Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/pdf/PdfMargin$Companion {
+}
+
+public final class net/plumt/pdf/PdfOrientation {
+	public static final field Auto Lnet/plumt/pdf/PdfOrientation;
+	public static final field Companion Lnet/plumt/pdf/PdfOrientation$Companion;
+	public static final field Landscape Lnet/plumt/pdf/PdfOrientation;
+	public static final field Portrait Lnet/plumt/pdf/PdfOrientation;
+	public static final field entries Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/pdf/PdfOrientation$Companion {
+}
+
+public final class net/plumt/pdf/PdfPageSize {
+	public static final field A4 Lnet/plumt/pdf/PdfPageSize;
+	public static final field Companion Lnet/plumt/pdf/PdfPageSize$Companion;
+	public static final field FitImage Lnet/plumt/pdf/PdfPageSize;
+	public static final field Letter Lnet/plumt/pdf/PdfPageSize;
+	public static final field entries Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/pdf/PdfPageSize$Companion {
+}
+
+public final class net/plumt/pdf/PdfQuality {
+	public static final field Companion Lnet/plumt/pdf/PdfQuality$Companion;
+	public static final field High Lnet/plumt/pdf/PdfQuality;
+	public static final field Low Lnet/plumt/pdf/PdfQuality;
+	public static final field Medium Lnet/plumt/pdf/PdfQuality;
+	public static final field entries Ljava/util/List;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/pdf/PdfQuality$Companion {
+}
+
+public final class net/plumt/pdf/PdfSettings {
+	public fun <init> ()V
+	public fun <init> (Lnet/plumt/pdf/PdfPageSize;Lnet/plumt/pdf/PdfMargin;Lnet/plumt/pdf/PdfOrientation;Lnet/plumt/pdf/PdfQuality;)V
+	public synthetic fun <init> (Lnet/plumt/pdf/PdfPageSize;Lnet/plumt/pdf/PdfMargin;Lnet/plumt/pdf/PdfOrientation;Lnet/plumt/pdf/PdfQuality;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMargin ()Lnet/plumt/pdf/PdfMargin;
+	public final fun getOrientation ()Lnet/plumt/pdf/PdfOrientation;
+	public final fun getPageSize ()Lnet/plumt/pdf/PdfPageSize;
+	public final fun getQuality ()Lnet/plumt/pdf/PdfQuality;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class net/plumt/pdf/PdfWriteError {
+}
+
+public final class net/plumt/pdf/PdfWriteError$ImageTooLarge : net/plumt/pdf/PdfWriteError {
+	public fun <init> (I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIndex ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/pdf/PdfWriteError$NoImages : net/plumt/pdf/PdfWriteError {
+	public static final field INSTANCE Lnet/plumt/pdf/PdfWriteError$NoImages;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/pdf/PdfWriteError$OutputFailed : net/plumt/pdf/PdfWriteError {
+	public static final field INSTANCE Lnet/plumt/pdf/PdfWriteError$OutputFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/pdf/PdfWriteError$UnreadableImage : net/plumt/pdf/PdfWriteError {
+	public fun <init> (I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getIndex ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class net/plumt/pdf/PdfWriteResult {
+}
+
+public final class net/plumt/pdf/PdfWriteResult$Failed : net/plumt/pdf/PdfWriteResult {
+	public fun <init> (Lnet/plumt/pdf/PdfWriteError;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getError ()Lnet/plumt/pdf/PdfWriteError;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class net/plumt/pdf/PdfWriteResult$Written : net/plumt/pdf/PdfWriteResult {
+	public fun <init> (I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPageCount ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class net/plumt/pdf/PdfWriter {
+	public static final field Companion Lnet/plumt/pdf/PdfWriter$Companion;
+	public abstract fun write (Ljava/util/List;Ljava/io/OutputStream;Lnet/plumt/pdf/PdfSettings;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun write$default (Lnet/plumt/pdf/PdfWriter;Ljava/util/List;Ljava/io/OutputStream;Lnet/plumt/pdf/PdfSettings;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class net/plumt/pdf/PdfWriter$Companion {
+	public final fun create (Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;)Lnet/plumt/pdf/PdfWriter;
+	public static synthetic fun create$default (Lnet/plumt/pdf/PdfWriter$Companion;Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lnet/plumt/pdf/PdfWriter;
+}
+
