@@ -4,7 +4,7 @@
 
 - EXIF 방향대로 세운다(8방향)
 - 페이지 크기(A4·Letter·원본 비율)·방향(자동·세로·가로)·여백·해상도를 고른다
-- 페이지 한 장의 비트맵은 약 400만 화소(ARGB_8888 로 약 16MB)를 넘지 않게 줄이고, 한 번에 한 페이지만 메모리에 올린다
+- 페이지 한 장의 비트맵은 약 400만 화소(ARGB_8888 로 약 16MB)를 넘지 않게 줄이고 그린 뒤 바로 반납한다. 한 번에 100장까지 받는다(플랫폼 `PdfDocument` 가 끝난 페이지의 그림 기록을 문서를 닫을 때까지 들고 있을 수 있어 메모리가 장수에 따라 늘 수 있다)
 - 페이지마다 진행률을 알리고, 코루틴 취소를 존중하고, 문서를 반드시 해제한다
 - 실패는 던지지 않고 결과 타입으로 돌려준다
 - 시험용 `FakePdfWriter` 를 함께 준다
@@ -30,21 +30,34 @@ minSdk 24. 런타임 의존은 `kotlinx-coroutines-core` 하나다.
 ```kotlin
 val writer = PdfWriter.create(context)
 
-val result = file.outputStream().use { output ->
-    writer.write(
-        images = listOf(uri1, uri2),                       // content:// 또는 file:// 이미지 Uri
-        output = output,                                   // 닫지 않는다
-        settings = PdfSettings(PdfPageSize.A4, PdfMargin.Narrow, PdfOrientation.Auto, PdfQuality.Medium),
-        onProgress = { done -> updateProgress(done) },     // 끝낸 페이지 수(1부터)
-    )
-}
-when (result) {
-    is PdfWriteResult.Written -> share(file, result.pageCount)
-    is PdfWriteResult.Failed -> {
-        file.delete()                                      // 실패·취소로 쓰다 만 파일은 호출자가 지운다
-        showError(result.error)
+// 결과가 Written 이 아니거나 취소·예외로 끝나면 쓰다 만 파일을 지운다(호출자 몫)
+var done = false
+try {
+    val result = file.outputStream().use { output ->
+        writer.write(
+            images = listOf(uri1, uri2),                   // content:// 또는 file:// 이미지 Uri, 최대 100장
+            output = output,                               // 닫지 않는다
+            settings = PdfSettings(PdfPageSize.A4, PdfMargin.Narrow, PdfOrientation.Auto, PdfQuality.Medium),
+            onProgress = { n -> updateProgress(n) },       // 끝낸 페이지 수(1부터)
+        )
     }
+    when (result) {
+        is PdfWriteResult.Written -> { done = true; share(file, result.pageCount) }
+        is PdfWriteResult.Failed -> showError(result.error)
+    }
+} finally {
+    if (!done) file.delete()                               // 실패·취소(CancellationException)·예외 모두 여기서 지운다
 }
+```
+
+콜백 형태(Java·코루틴 없는 코드용). 결과와 진행률은 메인 스레드로 오고, 돌려받은 핸들로 취소한다. 화면이 사라질 때 취소한다.
+
+```kotlin
+val handle = writer.write(images, output, settings, object : PdfWriteCallback {
+    override fun onProgress(done: Int) = updateProgress(done)
+    override fun onResult(result: PdfWriteResult) = handle(result)   // 취소하면 불리지 않는다
+})
+handle.cancel()
 ```
 
 `write` 는 `suspend` 함수이고 기본으로 `Dispatchers.IO` 에서 돈다. 디스패처는 `PdfWriter.create(context, dispatcher)` 로 바꾼다.
@@ -85,7 +98,7 @@ PDF 는 문서를 다 만든 뒤 출력에 한꺼번에 쓴다. 그래서 이미
 
 - 이미지 → PDF 쓰기 하나만 한다. PDF 읽기·미리보기·합치기·암호는 하지 않는다
 - 이미지는 래스터로 넣는다. 글자를 검색·복사할 수 있는 텍스트 층은 만들지 않는다
-- 페이지 수는 자르지 않는다. 한 번에 넣을 장수 상한은 호출자가 정한다
+- 한 번에 100장까지다(`PdfWriter.MAX_IMAGES`). 넘으면 `TooManyImages` 로 돌려준다
 - 메모리가 모자라면 `ImageTooLarge` 로 알리고 멈춘다. 건너뛰지 않는다
 - PDF 바이트는 플랫폼 `android.graphics.pdf.PdfDocument` 가 만든다. 단위 테스트(Robolectric)는 이 문서를 가짜로 바꿔 돌리므로 실제 PDF 바이트는 실기기에서 확인한다
 

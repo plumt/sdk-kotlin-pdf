@@ -12,4 +12,6 @@
 - 페이지 한 장의 비트맵을 약 400만 화소로 제한하고 한 번에 한 페이지만 메모리에 올린다
 - 페이지마다 부르는 진행률 콜백(`onProgress`), 코루틴 취소, 문서 해제
 - 실패는 던지지 않고 `PdfWriteResult.Failed(PdfWriteError)` 로 돌려준다
-- 시험용 `FakePdfWriter`
+- 콜백 형태 `write(..., PdfWriteCallback)` 와 취소 핸들 `PdfWriteHandle`(Java 용, `create` 는 `@JvmStatic`)
+- 한 번에 100장 상한(`PdfWriter.MAX_IMAGES`), 넘으면 `PdfWriteError.TooManyImages`
+- 시험용 `FakePdfWriter`(장수 상한·취소 반영)
