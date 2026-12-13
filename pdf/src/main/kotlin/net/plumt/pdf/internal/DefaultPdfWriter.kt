@@ -30,6 +30,7 @@ internal class DefaultPdfWriter(
         onProgress: (Int) -> Unit,
     ): PdfWriteResult = withContext(dispatcher) {
         if (images.isEmpty()) return@withContext PdfWriteResult.Failed(PdfWriteError.NoImages)
+        if (images.size > PdfWriter.MAX_IMAGES) return@withContext PdfWriteResult.Failed(PdfWriteError.TooManyImages(PdfWriter.MAX_IMAGES))
         val document = newDocument()
         try {
             images.forEachIndexed { index, uri ->

@@ -38,7 +38,7 @@ class DocsConsistencyTest {
     }
 
     @Test fun `ERRORS 는 모든 실패 이유와 예외 타입을 적는다`() {
-        val reasons = listOf("NoImages", "UnreadableImage", "ImageTooLarge", "OutputFailed")
+        val reasons = listOf("NoImages", "TooManyImages", "UnreadableImage", "ImageTooLarge", "OutputFailed")
         val missing = reasons.filterNot { errors.contains("`$it`") }
         assertTrue("ERRORS.md 에 없는 실패 이유: $missing", missing.isEmpty())
         val types = listOf("PdfWriteResult.Failed", "CancellationException")
@@ -49,7 +49,7 @@ class DocsConsistencyTest {
     @Test fun `ERRORS 의 실패 이유 표 행 수가 실패 이유 개수와 같다`() {
         val section = errors.substringAfter("## PdfWriteError").substringBefore("\n## ")
         val rows = section.lines().count { Regex("""^\| `[A-Za-z]+` \|""").containsMatchIn(it) }
-        assertEquals("ERRORS.md 실패 이유 표의 행 수", 4, rows)
+        assertEquals("ERRORS.md 실패 이유 표의 행 수", 5, rows)
     }
 
     @Test fun `README 는 결과 하위 타입·값 클래스·가짜 구현을 적는다`() {

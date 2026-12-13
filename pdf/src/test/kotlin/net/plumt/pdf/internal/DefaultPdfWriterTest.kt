@@ -213,8 +213,10 @@ class DefaultPdfWriterTest {
     }
 
     @Test
-    fun `1장과 많은 장 경계 - 장수를 자르지 않고 같은 Uri 도 페이지마다 읽는다`() = runTest {
-        for (count in listOf(1, 100, 101)) {
+    fun `1장과 상한 경계 - 100장까지 쓰고 101장은 읽지 않고 실패한다`() = runTest {
+        val over = writer(FakeDocument()).write(List(101) { Uri.parse("content://never/read") }, ByteArrayOutputStream(), PdfSettings())
+        assertEquals(PdfWriteResult.Failed(PdfWriteError.TooManyImages(100)), over)
+        for (count in listOf(1, 100)) {
             val image = png("p.png", 4, 4)
             val document = FakeDocument()
             val progress = mutableListOf<Int>()

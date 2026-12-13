@@ -82,6 +82,11 @@ public final class net/plumt/pdf/PdfSettings {
 	public fun toString ()Ljava/lang/String;
 }
 
+public abstract interface class net/plumt/pdf/PdfWriteCallback {
+	public fun onProgress (I)V
+	public abstract fun onResult (Lnet/plumt/pdf/PdfWriteResult;)V
+}
+
 public abstract interface class net/plumt/pdf/PdfWriteError {
 }
 
@@ -107,12 +112,25 @@ public final class net/plumt/pdf/PdfWriteError$OutputFailed : net/plumt/pdf/PdfW
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class net/plumt/pdf/PdfWriteError$TooManyImages : net/plumt/pdf/PdfWriteError {
+	public fun <init> (I)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLimit ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class net/plumt/pdf/PdfWriteError$UnreadableImage : net/plumt/pdf/PdfWriteError {
 	public fun <init> (I)V
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getIndex ()I
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class net/plumt/pdf/PdfWriteHandle {
+	public abstract fun cancel ()V
+	public abstract fun isActive ()Z
 }
 
 public abstract interface class net/plumt/pdf/PdfWriteResult {
@@ -136,11 +154,18 @@ public final class net/plumt/pdf/PdfWriteResult$Written : net/plumt/pdf/PdfWrite
 
 public abstract interface class net/plumt/pdf/PdfWriter {
 	public static final field Companion Lnet/plumt/pdf/PdfWriter$Companion;
+	public static final field MAX_IMAGES I
+	public static fun create (Landroid/content/Context;)Lnet/plumt/pdf/PdfWriter;
+	public static fun create (Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;)Lnet/plumt/pdf/PdfWriter;
 	public abstract fun write (Ljava/util/List;Ljava/io/OutputStream;Lnet/plumt/pdf/PdfSettings;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun write (Ljava/util/List;Ljava/io/OutputStream;Lnet/plumt/pdf/PdfSettings;Lnet/plumt/pdf/PdfWriteCallback;)Lnet/plumt/pdf/PdfWriteHandle;
+	public fun write (Ljava/util/List;Ljava/io/OutputStream;Lnet/plumt/pdf/PdfWriteCallback;)Lnet/plumt/pdf/PdfWriteHandle;
 	public static synthetic fun write$default (Lnet/plumt/pdf/PdfWriter;Ljava/util/List;Ljava/io/OutputStream;Lnet/plumt/pdf/PdfSettings;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class net/plumt/pdf/PdfWriter$Companion {
+	public static final field MAX_IMAGES I
+	public final fun create (Landroid/content/Context;)Lnet/plumt/pdf/PdfWriter;
 	public final fun create (Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;)Lnet/plumt/pdf/PdfWriter;
 	public static synthetic fun create$default (Lnet/plumt/pdf/PdfWriter$Companion;Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lnet/plumt/pdf/PdfWriter;
 }

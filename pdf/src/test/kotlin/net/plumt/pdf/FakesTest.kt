@@ -1,6 +1,7 @@
 package net.plumt.pdf
 
 import android.net.Uri
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -77,5 +78,44 @@ class FakesTest {
         assertEquals(listOf("Low", "Medium", "High"), PdfQuality.entries.map { it.name })
         assertEquals(PdfMargin.Normal.hashCode(), PdfMargin.Normal.hashCode())
         assertEquals("Landscape", PdfOrientation.Landscape.toString())
+    }
+
+    @Test
+    fun `가짜 작성기도 장수 상한을 넘으면 실패한다`() = runTest {
+        val many = List(PdfWriter.MAX_IMAGES + 1) { Uri.parse("content://x/$it") }
+        assertEquals(PdfWriteResult.Failed(PdfWriteError.TooManyImages(100)), FakePdfWriter().write(many, ByteArrayOutputStream()))
+        assertEquals("TooManyImages(limit=100)", PdfWriteError.TooManyImages(100).toString())
+        assertEquals(PdfWriteError.TooManyImages(100).hashCode(), PdfWriteError.TooManyImages(100).hashCode())
+    }
+
+    @Test
+    fun `가짜 작성기는 취소를 반영하고 출력에 쓰지 않는다`() = runTest {
+        val fake = FakePdfWriter()
+        val out = ByteArrayOutputStream()
+        lateinit var job: kotlinx.coroutines.Job
+        job = launch { fake.write(images, out) { done -> if (done == 1) job.cancel() } }
+        job.join()
+        assertTrue(job.isCancelled)
+        assertEquals(0, out.size())
+        assertTrue(fake.writtenImages.isEmpty())
+    }
+
+    @Test
+    fun `가짜 작성기의 콜백 형태는 메인 스레드로 결과를 준다`() {
+        val results = mutableListOf<PdfWriteResult>()
+        val progress = mutableListOf<Int>()
+        val handle = FakePdfWriter().write(images, ByteArrayOutputStream(), object : PdfWriteCallback {
+            override fun onProgress(done: Int) { progress += done }
+            override fun onResult(result: PdfWriteResult) { results += result }
+        })
+        repeat(100) {
+            if (results.isEmpty()) {
+                org.robolectric.shadows.ShadowLooper.idleMainLooper()
+                Thread.sleep(10)
+            }
+        }
+        assertEquals(listOf(PdfWriteResult.Written(2)), results)
+        assertEquals(listOf(1, 2), progress)
+        assertTrue(!handle.isActive)
     }
 }

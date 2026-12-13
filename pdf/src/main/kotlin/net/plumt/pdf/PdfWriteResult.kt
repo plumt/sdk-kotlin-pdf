@@ -34,6 +34,17 @@ public sealed interface PdfWriteError {
     public data object NoImages : PdfWriteError
 
     /**
+     * 이미지가 [PdfWriter.MAX_IMAGES] 장을 넘는다. 아무것도 읽거나 쓰지 않는다.
+     *
+     * @property limit 허용하는 최대 장수
+     */
+    public class TooManyImages(public val limit: Int) : PdfWriteError {
+        override fun equals(other: Any?): Boolean = other is TooManyImages && limit == other.limit
+        override fun hashCode(): Int = limit
+        override fun toString(): String = "TooManyImages(limit=$limit)"
+    }
+
+    /**
      * 이미지를 읽지 못했다 — 지워졌거나 읽기 권한이 끝났거나 이미지가 아니다.
      *
      * @property index 넘긴 목록에서 몇 번째인지(0부터)

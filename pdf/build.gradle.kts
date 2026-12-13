@@ -44,6 +44,8 @@ kotlin {
 dependencies {
     // suspend 공개 API 와 디스패처 지정
     api(libs.kotlinx.coroutines.core)
+    // 콜백 형태가 결과를 메인 스레드로 넘긴다(Dispatchers.Main)
+    implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

@@ -32,7 +32,7 @@ class MainActivity : Activity() {
             scope.launch {
                 val images = listOf(image("a.png", Color.RED), image("b.png", Color.BLUE))
                 val file = File(cacheDir, "sample.pdf")
-                val result = file.outputStream().use { writer.write(images, it, PdfSettings()) { done -> status.text = "$done 장" } }
+                val result = file.outputStream().use { writer.write(images, it, PdfSettings()) { done -> runOnUiThread { status.text = "$done 장" } } }
                 status.text = when (result) {
                     is PdfWriteResult.Written -> "완료 ${result.pageCount}장 ${file.length()}B"
                     is PdfWriteResult.Failed -> "실패 ${result.error}"
