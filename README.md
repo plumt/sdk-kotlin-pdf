@@ -23,7 +23,7 @@ dependencies {
 }
 ```
 
-minSdk 24. 런타임 의존은 `kotlinx-coroutines-core` 하나다.
+minSdk 24. 런타임 의존은 `kotlinx-coroutines-core`(공개 API 에 나온다)와 `kotlinx-coroutines-android`(콜백 형태가 메인 스레드로 넘기는 데 쓴다)뿐이다.
 
 ## 사용
 
@@ -55,7 +55,7 @@ try {
 ```kotlin
 val handle = writer.write(images, output, settings, object : PdfWriteCallback {
     override fun onProgress(done: Int) = updateProgress(done)
-    override fun onResult(result: PdfWriteResult) = handle(result)   // 취소하면 불리지 않는다
+    override fun onResult(result: PdfWriteResult) = showResult(result)   // 취소하면 불리지 않는다
 })
 handle.cancel()
 ```

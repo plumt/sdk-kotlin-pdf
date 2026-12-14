@@ -28,6 +28,17 @@ internal class DefaultPdfWriter(
         output: OutputStream,
         settings: PdfSettings,
         onProgress: (Int) -> Unit,
+    ): PdfWriteResult {
+        // 호출자가 나중에 목록을 고쳐도 영향이 없도록 진입 때 복사한다
+        val snapshot = images.toList()
+        return run(snapshot, output, settings, onProgress)
+    }
+
+    private suspend fun run(
+        images: List<Uri>,
+        output: OutputStream,
+        settings: PdfSettings,
+        onProgress: (Int) -> Unit,
     ): PdfWriteResult = withContext(dispatcher) {
         if (images.isEmpty()) return@withContext PdfWriteResult.Failed(PdfWriteError.NoImages)
         if (images.size > PdfWriter.MAX_IMAGES) return@withContext PdfWriteResult.Failed(PdfWriteError.TooManyImages(PdfWriter.MAX_IMAGES))

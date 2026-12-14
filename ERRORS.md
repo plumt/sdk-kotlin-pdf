@@ -26,3 +26,5 @@ when (val result = writer.write(images, output)) {
 | 타입 | 언제 |
 |---|---|
 | `CancellationException` | 부른 코루틴이 취소됐다. 그대로 전파한다. 쓰는 중에 취소되면 출력에 쓰다 만 바이트가 남을 수 있다 |
+
+콜백 형태에서는 이 예외가 호출한 코루틴이 아니라 SDK 가 만든 메인 범위에서 나므로, 잡지 않으면 앱이 종료된다. 콜백(`onProgress`·`onResult`) 안에서 던지지 않는다.

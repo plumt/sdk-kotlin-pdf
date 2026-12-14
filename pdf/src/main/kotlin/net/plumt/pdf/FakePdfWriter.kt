@@ -37,6 +37,7 @@ public class FakePdfWriter(
         settings: PdfSettings,
         onProgress: (Int) -> Unit,
     ): PdfWriteResult {
+        val images = images.toList()
         if (images.isEmpty()) return PdfWriteResult.Failed(PdfWriteError.NoImages)
         if (images.size > PdfWriter.MAX_IMAGES) return PdfWriteResult.Failed(PdfWriteError.TooManyImages(PdfWriter.MAX_IMAGES))
         failure?.let { return PdfWriteResult.Failed(it) }

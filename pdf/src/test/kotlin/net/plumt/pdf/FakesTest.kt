@@ -118,4 +118,21 @@ class FakesTest {
         assertEquals(listOf(1, 2), progress)
         assertTrue(!handle.isActive)
     }
+
+    @Test
+    fun `콜백 형태도 호출 뒤 목록을 고쳐도 호출 때의 목록으로 만든다`() {
+        val list = mutableListOf(Uri.parse("content://x/1"), Uri.parse("content://x/2"))
+        val results = mutableListOf<PdfWriteResult>()
+        FakePdfWriter().write(list, ByteArrayOutputStream(), object : PdfWriteCallback {
+            override fun onResult(result: PdfWriteResult) { results += result }
+        })
+        list.clear()
+        repeat(100) {
+            if (results.isEmpty()) {
+                org.robolectric.shadows.ShadowLooper.idleMainLooper()
+                Thread.sleep(10)
+            }
+        }
+        assertEquals(listOf(PdfWriteResult.Written(2)), results)
+    }
 }

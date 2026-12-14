@@ -15,6 +15,7 @@ import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -269,6 +270,18 @@ class DefaultPdfWriterTest {
         writer(FakeDocument()).write(listOf(png("a.png", 8, 8)), out, PdfSettings())
         assertTrue(!closed)
         assertEquals(FAKE_PDF.size, out.size())
+    }
+
+    @Test
+    fun `호출 뒤 원본 목록을 고쳐도 호출 때의 목록으로 만든다`() = runTest {
+        val images = mutableListOf(png("a.png", 8, 8), png("b.png", 8, 8))
+        val document = FakeDocument()
+        val deferred = async(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { writer(document).write(images, ByteArrayOutputStream(), PdfSettings()) }
+        // 호출은 withContext 에서 멈춰 있다 — 이때 목록을 바꾼다
+        images.clear()
+        images += png("c.png", 8, 8)
+        assertEquals(PdfWriteResult.Written(2), deferred.await())
+        assertEquals(2, document.pages.size)
     }
 
     @Test

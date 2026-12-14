@@ -51,7 +51,11 @@ public interface PdfWriter {
         output: OutputStream,
         settings: PdfSettings,
         callback: PdfWriteCallback,
-    ): PdfWriteHandle = launchCallback(callback) { progress -> write(images, output, settings, progress) }
+    ): PdfWriteHandle {
+        // 호출자가 반환 직후 목록을 고쳐도 영향이 없도록 지금 복사한다
+        val snapshot = images.toList()
+        return launchCallback(callback) { progress -> write(snapshot, output, settings, progress) }
+    }
 
     /** 기본 설정([PdfSettings])으로 [write] 의 콜백 형태를 부른다. */
     public fun write(images: List<Uri>, output: OutputStream, callback: PdfWriteCallback): PdfWriteHandle =
